@@ -2,7 +2,9 @@ name: Release PR
 
 # Keeps a "chore: release X.Y.Z" PR up to date from the Conventional Commits
 # on main. Merging it tags vX.Y.Z and makes the GitHub Release; the tag then
-# runs release.yml, which publishes the image.
+# runs release.yml, which publishes the image. It runs as the mathieu-release
+# GitHub App: GitHub Actions' own token would open a PR that runs no CI (so it
+# could never be merged) and push a tag that runs no workflow.
 on:
   push:
     branches: [main]
@@ -14,12 +16,11 @@ jobs:
   release-please:
     runs-on: ubuntu-latest
     steps:
-      # GitHub Actions' own token would open a PR that runs no CI (so it could
-      # never be merged) and push a tag that runs no workflow.
-      - name: RELEASE_PLEASE_TOKEN is set
-        env:
-          TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
-        run: test -n "$TOKEN" || { echo "::error::Add the RELEASE_PLEASE_TOKEN secret, see AGENTS.md → Releasing"; exit 1; }
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        id: app
+        with:
+          app-id: "6021334"
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
       - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         with:
-          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          token: ${{ steps.app.outputs.token }}

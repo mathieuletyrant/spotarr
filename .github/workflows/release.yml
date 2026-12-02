@@ -2,7 +2,8 @@ name: Release
 
 # A tag vX.Y.Z, made by merging release-please's PR (release-please.yml),
 # publishes ghcr.io/mathieuletyrant/spotarr:X.Y.Z (and :latest), for amd64
-# and arm64. The tag must match apps/server/package.json.
+# and arm64. The tag must match apps/server/package.json. Then the store's
+# Renovate is told, so it opens mathieu-spotarr's PR at once.
 on:
   push:
     tags: ["v*"]
@@ -41,3 +42,22 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  store:
+    needs: image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        id: app
+        with:
+          app-id: "6021334"
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: umbrel-community-app-store
+      - name: Tell the store the image is out
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          gh api "repos/${{ github.repository_owner }}/umbrel-community-app-store/dispatches" \
+            -f event_type=image-published -f "client_payload[app]=mathieu-spotarr" -f "client_payload[version]=${VERSION#v}"
