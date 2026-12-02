@@ -81,13 +81,13 @@ The spec document predates the grilling session of 2026-10-12. Where they disagr
 
 ## Releasing
 
-One manual step: merging the release PR. [release-please](https://github.com/googleapis/release-please-action) (`.github/workflows/release-please.yml`, `release-please-config.json`) keeps a "chore: release X.Y.Z" PR up to date from the Conventional Commits on main: `feat` bumps the minor version, `fix` the patch (a breaking change too, until 1.0).
+One manual step: merging the release PR. [release-please](https://github.com/googleapis/release-please-action) (`.github/workflows/release.yml`, `release-please-config.json`) keeps a "chore: release X.Y.Z" PR up to date from the Conventional Commits on main: `feat` bumps the minor version, `fix` the patch (a breaking change too, until 1.0). One workflow, like snug, lueur and quai-app:
 
 1. The PR sets the version in `package.json` and `apps/server/package.json` (GetStatus reports it), and adds the release's notes to `CHANGELOG.md`. `.release-please-manifest.json` holds the last version released. Never bump a version by hand.
-2. Merging it tags `vX.Y.Z` and makes the GitHub Release. The tag runs `.github/workflows/release.yml`, which builds the Docker image (`Dockerfile`, Alpine + Bun + ffmpeg + yt-dlp, about 440 MB) and pushes `ghcr.io/mathieuletyrant/spotarr:X.Y.Z` and `:latest` for amd64 and arm64. It refuses a tag that differs from `apps/server/package.json`.
-3. Once the image is pushed, `release.yml` sends `image-published` to the Umbrel store, whose Renovate then opens `mathieu-spotarr`'s PR at once; the store's routine verifies and merges it.
+2. Merging it tags `vX.Y.Z` and makes the GitHub Release; the same run's `image` job builds the Docker image (`Dockerfile`, Alpine + Bun + ffmpeg + yt-dlp, about 440 MB) and pushes `ghcr.io/mathieuletyrant/spotarr:X.Y.Z` and `:latest` for amd64 and arm64. It refuses a release that differs from `apps/server/package.json`.
+3. The `store` job then sends `image-published` to the Umbrel store, whose Renovate opens `mathieu-spotarr`'s PR at once; the store's routine verifies and merges it.
 
-release-please runs as the `mathieu-release` GitHub App (id 6021334, its key in the `RELEASE_APP_PRIVATE_KEY` secret), which also sends the store its `image-published`. GitHub Actions' own token would open a PR that runs no CI, so `main`'s protection could never let it merge, and its tag would run no workflow. The App's token is made at each run: nothing expires.
+The workflow runs as the `mathieu-release` GitHub App (id 6021334, its key in the `RELEASE_APP_PRIVATE_KEY` secret). GitHub Actions' own token would open a PR that runs no CI, so `main`'s protection could never let it merge. The App's token is made at each run: nothing expires.
 
 Bump `YT_DLP_VERSION` in the `Dockerfile` when Instagram, TikTok or YouTube videos stop downloading: yt-dlp follows Instagram's changes.
 
