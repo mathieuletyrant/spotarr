@@ -1,0 +1,6 @@
+or {
+  `Bun.spawn($args)`,
+  `Bun.spawnSync($args)`
+} as $s where {
+  register_diagnostic(span=$s, message="Run programs through run() (apps/server/src/integrations/process.ts): one place for timeouts and errors.")
+}

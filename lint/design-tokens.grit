@@ -1,0 +1,8 @@
+or {
+  JsStringLiteralExpression() as $s,
+  JsxString() as $s,
+  JsTemplateChunkElement() as $s
+} where {
+  $s <: r"(?s).*(?:dark:[a-z\[]|[a-z]-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-[0-9]{2,3}|[a-z]-(?:black|white)(?:[^a-z0-9-]|$)|-\[(?:#|rgb|hsl|oklch)).*",
+  register_diagnostic(span=$s, message="Colors come from the design tokens only (packages/design-tokens/tokens.json, then pnpm generate), and they switch in dark mode on their own: no Tailwind palette, arbitrary color or dark: variant.")
+}

@@ -1,0 +1,3 @@
+`$schema.default({})` as $d where {
+  register_diagnostic(span=$d, message="zod 4 returns {} as is for .default({}), without the inner defaults: use .prefault({}).")
+}
