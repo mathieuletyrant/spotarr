@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.1](https://github.com/mathieuletyrant/spotarr/compare/v0.18.0...v0.18.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **server:** one title linked with and without a language gives one Candidate ([#223](https://github.com/mathieuletyrant/spotarr/issues/223)) ([ce0bf5d](https://github.com/mathieuletyrant/spotarr/commit/ce0bf5d7a47cc2e446e849e26f4a751eb6224d83)), closes [#221](https://github.com/mathieuletyrant/spotarr/issues/221)
+
 ## [0.18.0](https://github.com/mathieuletyrant/spotarr/compare/v0.17.2...v0.18.0) (2026-11-24)
 
 
