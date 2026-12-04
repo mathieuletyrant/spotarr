@@ -40,3 +40,8 @@ test("the same link twice is one title", () => {
   const text = "https://www.imdb.com/title/tt0816692/\nregarde https://imdb.com/title/tt0816692";
   expect(findDirectIds(text)).toEqual([{ source: "imdb", id: "tt0816692" }]);
 });
+
+test("the same title linked with and without a language is one title", () => {
+  const text = "https://www.imdb.com/fr/title/tt0816692 https://www.imdb.com/title/tt0816692";
+  expect(findDirectIds(text)).toEqual([{ source: "imdb", id: "tt0816692" }]);
+});

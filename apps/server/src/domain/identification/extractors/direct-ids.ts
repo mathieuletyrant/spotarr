@@ -16,16 +16,17 @@ const MAX_IDS = 4;
 export function findDirectIds(text: string): DirectId[] {
   const ids: DirectId[] = [];
 
-  // The same link twice (in the URL and in the text) is one title.
+  // The same title twice (in the URL and in the text, with or without a
+  // language in the link) is one title: compare ids, not links.
   const seen = new Set<string>();
-  for (const [link, imdbId = ""] of text.matchAll(IMDB_LINK)) {
-    if (seen.has(link)) continue;
-    seen.add(link);
+  for (const [, imdbId = ""] of text.matchAll(IMDB_LINK)) {
+    if (seen.has(imdbId)) continue;
+    seen.add(imdbId);
     ids.push({ source: "imdb", id: imdbId });
   }
-  for (const [link, kind, tmdbId] of text.matchAll(TMDB_LINK)) {
-    if (seen.has(link)) continue;
-    seen.add(link);
+  for (const [, kind, tmdbId] of text.matchAll(TMDB_LINK)) {
+    if (seen.has(`${kind}/${tmdbId}`)) continue;
+    seen.add(`${kind}/${tmdbId}`);
     ids.push({ source: "tmdb", type: kind === "tv" ? "TV" : "MOVIE", id: Number(tmdbId) });
   }
 
