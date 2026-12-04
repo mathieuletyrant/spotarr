@@ -26,6 +26,7 @@
   "devDependencies": {
     "@faker-js/faker": "10.6.0",
     "@types/bun": "1.4.2",
+    "fast-check": "4.11.0",
     "kysely-codegen": "0.20.0",
     "orval": "8.41.0",
     "typescript": "7.0.2"
