@@ -1,0 +1,6 @@
+or {
+  `setTimeout($...)`,
+  `Bun.sleep($...)`
+} as $w where {
+  register_diagnostic(span=$w, message="Wait for a condition with until() (domain/shares/test-helpers.ts), never a fixed time.")
+}

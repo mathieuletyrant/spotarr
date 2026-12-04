@@ -9,4 +9,4 @@ Closes #
 ## Checks
 
 - [ ] `pnpm check` passes locally
-- [ ] Traps found on the way are recorded in AGENTS.md
+- [ ] A trap found on the way became a lint (`biome.json`, `lint/`) or a test, not prose

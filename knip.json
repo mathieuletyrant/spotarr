@@ -6,11 +6,14 @@
       "entry": ["scripts/*.ts", "shortcuts/build.ts"]
     },
     "apps/server": {
-      "entry": ["src/index.ts", "scripts/*.ts", "src/db/migrations/*.ts"]
+      "entry": ["src/index.ts", "scripts/*.ts"]
     },
     "packages/contract": {
       "ignoreDependencies": ["@bufbuild/protoc-gen-es"]
     }
   },
-  "ignoreBinaries": ["plutil", "shortcuts"]
+  "ignoreBinaries": ["plutil", "shortcuts"],
+  "ignoreIssues": {
+    "apps/server/src/db/migrations/*.ts": ["exports"]
+  }
 }

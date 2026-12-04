@@ -1,0 +1,3 @@
+`new Error($args)` as $e where {
+  register_diagnostic(span=$e, message="Throw a SpotarrError (apps/server/src/errors.ts) with one of its codes, never a bare Error.")
+}

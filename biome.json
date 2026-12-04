@@ -11,7 +11,10 @@
   },
   "linter": {
     "rules": {
-      "preset": "recommended"
+      "preset": "recommended",
+      "style": {
+        "noNestedTernary": "error"
+      }
     }
   },
   "javascript": {
@@ -21,11 +24,272 @@
     }
   },
   "files": {
-    "includes": ["**", "!**/gen", "!.claude/skills", "!**/fixtures/*.html"]
+    "includes": ["**", "!**/gen", "!**/fixtures/*.html"]
   },
   "css": {
     "parser": {
       "tailwindDirectives": true
     }
-  }
+  },
+  "plugins": [
+    {
+      "path": "lint/no-bare-error.grit",
+      "includes": [
+        "**/apps/server/src/**/*.ts",
+        "!**/*.test.ts",
+        "!**/apps/server/src/testing/**",
+        "!**/test-helpers.ts"
+      ]
+    },
+    {
+      "path": "lint/no-console.grit",
+      "includes": [
+        "**/apps/server/src/**/*.ts",
+        "!**/*.test.ts",
+        "!**/apps/server/src/log.ts",
+        "!**/apps/server/src/index.ts"
+      ]
+    },
+    {
+      "path": "lint/no-spawn.grit",
+      "includes": ["**/apps/server/src/**/*.ts", "!**/apps/server/src/integrations/process.ts"]
+    },
+    {
+      "path": "lint/no-fixed-wait.grit",
+      "includes": ["**/*.test.ts", "**/*.test.tsx"]
+    },
+    {
+      "path": "lint/zod-prefault.grit",
+      "includes": ["**/apps/**/*.ts", "**/packages/**/*.ts"]
+    },
+    {
+      "path": "lint/design-tokens.grit",
+      "includes": ["**/apps/web/src/**/*.ts", "**/apps/web/src/**/*.tsx"]
+    }
+  ],
+  "overrides": [
+    {
+      "includes": ["apps/server/src/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["kysely", "kysely/*"],
+                    "message": "Only db/ and the repositories see Kysely; they take and return domain types."
+                  },
+                  {
+                    "group": ["@spotarr/contract"],
+                    "message": "Only api/ speaks the contract; api/messages.ts turns domain types into messages."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "apps/server/src/api/**",
+        "apps/server/src/app.ts",
+        "apps/server/src/app.test.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["kysely", "kysely/*"],
+                    "message": "Only db/ and the repositories see Kysely; they take and return domain types."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/server/src/domain/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/api/**", "**/api"],
+                    "message": "api/ calls the domain, never the other way."
+                  },
+                  {
+                    "group": ["@spotarr/contract"],
+                    "message": "Only api/ speaks the contract; api/messages.ts turns domain types into messages."
+                  },
+                  {
+                    "group": ["kysely", "kysely/*"],
+                    "message": "Only db/ and the repositories see Kysely; they take and return domain types."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "apps/server/src/domain/**/repository.ts",
+        "apps/server/src/domain/**/repository.*test.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/api/**", "**/api"],
+                    "message": "api/ calls the domain, never the other way."
+                  },
+                  {
+                    "group": ["@spotarr/contract"],
+                    "message": "Only api/ speaks the contract; api/messages.ts turns domain types into messages."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/server/src/domain/*/rules/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/api/**", "**/api"],
+                    "message": "api/ calls the domain, never the other way."
+                  },
+                  {
+                    "group": ["@spotarr/contract"],
+                    "message": "Only api/ speaks the contract; api/messages.ts turns domain types into messages."
+                  },
+                  {
+                    "group": ["kysely", "kysely/*"],
+                    "message": "Only db/ and the repositories see Kysely; they take and return domain types."
+                  },
+                  {
+                    "group": ["**/db/**", "**/db", "**/repository", "**/use-cases/**"],
+                    "message": "rules/ are pure: no database, no repository, no use case."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/server/src/integrations/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/api/**", "**/api"],
+                    "message": "api/ calls the domain, never the other way."
+                  },
+                  {
+                    "group": ["@spotarr/contract"],
+                    "message": "Only api/ speaks the contract; api/messages.ts turns domain types into messages."
+                  },
+                  {
+                    "group": ["kysely", "kysely/*"],
+                    "message": "Only db/ and the repositories see Kysely; they take and return domain types."
+                  },
+                  {
+                    "group": ["**/domain/**"],
+                    "message": "Integrations take plain config (domain/settings/adapters.ts), never a domain type or repository."
+                  },
+                  {
+                    "group": ["**/db/**", "**/db"],
+                    "message": "Only repositories reach the database."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/server/src/db/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/api/**", "**/api"],
+                    "message": "api/ calls the domain, never the other way."
+                  },
+                  {
+                    "group": ["@spotarr/contract"],
+                    "message": "Only api/ speaks the contract; api/messages.ts turns domain types into messages."
+                  },
+                  {
+                    "group": ["**/domain/**"],
+                    "message": "Integrations take plain config (domain/settings/adapters.ts), never a domain type or repository."
+                  },
+                  {
+                    "group": ["**/integrations/**"],
+                    "message": "db/ knows nothing of the services Spotarr calls."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "apps/server/src/db/migrations/*.ts",
+        "!apps/server/src/db/migrations/index.ts",
+        "!apps/server/src/db/migrations/2026-10-12-*.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "useFilenamingConvention": {
+              "level": "error",
+              "options": {
+                "match": "[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{4}-(.+)[.](ts)",
+                "filenameCases": ["kebab-case"]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

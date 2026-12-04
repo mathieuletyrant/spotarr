@@ -28,15 +28,7 @@ function SharePage() {
           that is where the choice is made; the Clues explain it beside them. */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:items-start">
         <Card icon={<Film aria-hidden className="size-4" />} title="Candidates">
-          {share.summary === Summary.IN_PROGRESS ? (
-            <p className="text-text-muted">
-              Identifying… {waitingText(share.identification?.effort)}; the page follows on its own.
-            </p>
-          ) : share.candidates.length === 0 ? (
-            <NoCandidates share={share} />
-          ) : (
-            <Candidates share={share} />
-          )}
+          <CandidatesCardBody share={share} />
         </Card>
         <div className="flex flex-col gap-6">
           <CluesCard share={share} />
@@ -55,6 +47,18 @@ function SharePage() {
 
 // Why there is nothing to add: the error when the Identification failed, so a
 // failure does not read like a reel with no film in it.
+function CandidatesCardBody({ share }: { share: Share }) {
+  if (share.summary === Summary.IN_PROGRESS) {
+    return (
+      <p className="text-text-muted">
+        Identifying… {waitingText(share.identification?.effort)}; the page follows on its own.
+      </p>
+    );
+  }
+  if (share.candidates.length === 0) return <NoCandidates share={share} />;
+  return <Candidates share={share} />;
+}
+
 function NoCandidates({ share }: { share: Share }) {
   if (share.failureReason) {
     return (

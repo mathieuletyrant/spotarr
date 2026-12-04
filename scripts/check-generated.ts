@@ -6,6 +6,8 @@ import { $ } from "bun";
 const changed = (await $`git status --porcelain -- ${"**/gen/**"}`.text()).trim();
 
 if (changed) {
-  console.error(`Generated code is stale: run pnpm generate and commit the result.\n${changed}`);
+  console.error(
+    `Generated code is stale: run pnpm generate and commit the result, new files (??) included.\n${changed}`,
+  );
   process.exit(1);
 }

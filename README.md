@@ -105,7 +105,7 @@ pnpm dev         # the service on :3000, the web UI on http://localhost:5173
 pnpm check       # the whole gate: lint, contract, generated code, types, tests
 ```
 
-Needs [pnpm](https://pnpm.io) (its version comes from `package.json`), [Bun](https://bun.sh) (`.bun-version`), and `brew install ffmpeg yt-dlp`. Commands, conventions and known traps are in [AGENTS.md](AGENTS.md), and the vocabulary is in [GLOSSARY.md](GLOSSARY.md).
+Needs [pnpm](https://pnpm.io) (its version comes from `package.json`), [Bun](https://bun.sh) (`.bun-version`), and `brew install ffmpeg yt-dlp`. `pnpm check` enforces the conventions (Biome with the plugins in `lint/`), [AGENTS.md](AGENTS.md) holds what no check can, and the vocabulary is in [GLOSSARY.md](GLOSSARY.md).
 
 | Path | Role |
 | --- | --- |
