@@ -12,9 +12,9 @@ service SpotarrService {
   rpc Logout(LogoutRequest) returns (LogoutResponse);
   // Spotarr's version. Cheap: the web UI also calls it to check the sign-in.
   rpc GetStatus(GetStatusRequest) returns (GetStatusResponse);
-  // Calls each Dependency (LLM, TMDB, Seerr, yt-dlp, ffmpeg, and Jellyfin when
-  // its URL is set) and says whether it works, with the reason when it does
-  // not. Takes a few seconds.
+  // Calls each Dependency (LLM, TMDB, yt-dlp, ffmpeg; Seerr and Jellyfin only
+  // once their URL is set) and says whether it works, with the reason when it
+  // does not. Takes a few seconds.
   rpc CheckDependencies(CheckDependenciesRequest) returns (CheckDependenciesResponse);
   // What Spotarr did, month by month, since the first Share.
   rpc GetStats(GetStatsRequest) returns (GetStatsResponse);
@@ -80,7 +80,8 @@ message CheckDependenciesResponse {
 }
 
 message Dependency {
-  // "LLM", "TMDB", "Seerr", "yt-dlp", "ffmpeg" or "Jellyfin".
+  // "LLM", "TMDB", "yt-dlp", "ffmpeg"; and "Seerr" or "Jellyfin", each absent
+  // until its URL is set: optional, not broken.
   string name = 1;
   DependencyState state = 2;
   // What was checked, or why it failed: "google/gemini-3.8-flash", "Seerr answered 401".

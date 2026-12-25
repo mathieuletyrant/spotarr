@@ -57,7 +57,8 @@ export const CheckDependenciesResponseSchema: GenMessage<CheckDependenciesRespon
  */
 export type Dependency = Message<"spotarr.v1.Dependency"> & {
   /**
-   * "LLM", "TMDB", "Seerr", "yt-dlp", "ffmpeg" or "Jellyfin".
+   * "LLM", "TMDB", "yt-dlp", "ffmpeg"; and "Seerr" or "Jellyfin", each absent
+   * until its URL is set: optional, not broken.
    *
    * @generated from field: string name = 1;
    */
@@ -2944,9 +2945,9 @@ export const SpotarrService: GenService<{
     output: typeof GetStatusResponseSchema;
   },
   /**
-   * Calls each Dependency (LLM, TMDB, Seerr, yt-dlp, ffmpeg, and Jellyfin when
-   * its URL is set) and says whether it works, with the reason when it does
-   * not. Takes a few seconds.
+   * Calls each Dependency (LLM, TMDB, yt-dlp, ffmpeg; Seerr and Jellyfin only
+   * once their URL is set) and says whether it works, with the reason when it
+   * does not. Takes a few seconds.
    *
    * @generated from rpc spotarr.v1.SpotarrService.CheckDependencies
    */
