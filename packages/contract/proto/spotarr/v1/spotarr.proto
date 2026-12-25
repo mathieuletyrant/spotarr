@@ -35,6 +35,10 @@ service SpotarrService {
   rpc GetShare(GetShareRequest) returns (GetShareResponse);
   // Newest first, paginated, filterable by Summary and by text.
   rpc ListShares(ListSharesRequest) returns (ListSharesResponse);
+  // Every Candidate of the whole history in one light answer, one per title,
+  // newest Share first; then the Shares that have none. For an app that shows
+  // titles rather than Shares, like Quai. GetShare has a Share's detail.
+  rpc ListCandidates(ListCandidatesRequest) returns (ListCandidatesResponse);
   // Resets a finished Identification and queues it again, with another effort
   // or a hint if asked. Additions are kept.
   rpc RetryIdentification(RetryIdentificationRequest) returns (RetryIdentificationResponse);
@@ -642,6 +646,44 @@ message ListSharesResponse {
   // Every genre of the whole history's Candidates, with how many Shares have
   // it, most Shares first, whatever the filters: the history's genre filter.
   repeated GenreCount genres = 5;
+}
+
+message ListCandidatesRequest {}
+
+message ListCandidatesResponse {
+  // One per title (a type and a TMDB id): a title found by several Shares
+  // comes once, with the newest of them. Newest Share first, then in the
+  // Share's own order, the most likely first.
+  repeated HistoryCandidate candidates = 1;
+  // The Shares with no Candidate, newest first: their Identification is
+  // queued, processing, found no match or failed.
+  repeated ShareWithoutCandidate shares_without_candidate = 2;
+}
+
+// A Candidate as a list of titles shows it, with the Share that found it.
+message HistoryCandidate {
+  int32 tmdb_id = 1;
+  MediaType type = 2;
+  string title = 3;
+  optional int32 year = 4;
+  optional string poster_url = 5;
+  // TMDB's average, out of 10. Absent when nobody rated the title.
+  optional float tmdb_rating = 6;
+  // TMDB's genres, in the settings' language.
+  repeated string genres = 7;
+  // Absent for a direct ID, which is certain.
+  optional float confidence = 8;
+  string share_id = 9;
+  // The Share's Source, as displayed: "instagram.com".
+  string source = 10;
+  google.protobuf.Timestamp share_created_at = 11;
+}
+
+message ShareWithoutCandidate {
+  string id = 1;
+  google.protobuf.Timestamp created_at = 2;
+  string source = 3;
+  IdentificationStatus status = 4;
 }
 
 message GenreCount {

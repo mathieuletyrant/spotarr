@@ -97,6 +97,16 @@ Spotarr answers MCP (Model Context Protocol) clients at `/mcp`, with three read-
 
 Give your MCP client the MCP URL from Spotarr's Settings → Access (`http://umbrel.local:3838/mcp?token=…` on Umbrel). The token is in the URL because some MCP clients send no header of ours; it only reads, and the API refuses it. Regenerate it there if it leaks: the old URL stops working at once.
 
+## 🔌 Use it from another app
+
+Another app can use Spotarr as its identification tool, with the API token (Settings → Access) in `Authorization: Bearer …`. Each call is a JSON `POST` to `/api/spotarr.v1.SpotarrService/<Name>`:
+
+- `CreateShare` with a `url` sends a link and answers at once; `GetShare` with its `id` says when the Identification ends, and what it found.
+- `ListCandidates` gives the whole history in one light answer: every title found, once each, with the Share it comes from, then the Shares that found nothing or are still identifying.
+- `RetryIdentification` and `DeleteShare` do what the Share's page does.
+
+Seerr is not needed for this: the app adds the titles itself.
+
 ## 🛠️ Develop
 
 ```
