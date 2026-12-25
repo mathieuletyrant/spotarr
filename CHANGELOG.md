@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.0](https://github.com/mathieuletyrant/spotarr/compare/v0.19.1...v0.20.0) (2026-12-25)
+
+
+### Features
+
+* **server:** Seerr optional, and ListCandidates for an app that shows titles ([#234](https://github.com/mathieuletyrant/spotarr/issues/234)) ([8be58f8](https://github.com/mathieuletyrant/spotarr/commit/8be58f8f45007cc6bc2de1b48876f3db06be895b))
+
 ## [0.19.1](https://github.com/mathieuletyrant/spotarr/compare/v0.19.0...v0.19.1) (2026-12-25)
 
 
