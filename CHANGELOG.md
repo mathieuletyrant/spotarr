@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.1](https://github.com/mathieuletyrant/spotarr/compare/v0.19.0...v0.19.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **web:** the App link sits beside Watch on a phone ([#230](https://github.com/mathieuletyrant/spotarr/issues/230)) ([56de6c3](https://github.com/mathieuletyrant/spotarr/commit/56de6c305e95aa768144a9249848dfae2d5076e1))
+
 ## [0.19.0](https://github.com/mathieuletyrant/spotarr/compare/v0.18.1...v0.19.0) (2026-12-25)
 
 
