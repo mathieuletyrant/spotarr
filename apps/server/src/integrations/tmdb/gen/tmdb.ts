@@ -2399,6 +2399,19 @@ export type TvSeriesDetails200 = {
   vote_count?: number;
 };
 
+export type TvSeriesExternalIds200 = {
+  id?: number;
+  imdb_id?: string;
+  freebase_mid?: string;
+  freebase_id?: string;
+  tvdb_id?: number;
+  tvrage_id?: number;
+  wikidata_id?: string;
+  facebook_id?: string;
+  instagram_id?: string;
+  twitter_id?: string;
+};
+
 export type TvSeriesKeywords200ResultsItem = {
   name?: string;
   id?: number;
@@ -4339,6 +4352,50 @@ export const tvSeriesDetails = async (seriesId: number,
 
   const data: tvSeriesDetailsResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as tvSeriesDetailsResponse
+}
+
+
+
+export type tvSeriesExternalIdsResponse200 = {
+  data: TvSeriesExternalIds200
+  status: 200
+}
+
+export type tvSeriesExternalIdsResponseSuccess = (tvSeriesExternalIdsResponse200) & {
+  headers: Headers;
+};
+;
+
+export type tvSeriesExternalIdsResponse = (tvSeriesExternalIdsResponseSuccess)
+
+export const getTvSeriesExternalIdsUrl = (seriesId: number,) => {
+
+
+
+
+  return `https://api.themoviedb.org/3/tv/${seriesId}/external_ids`
+}
+
+/**
+ * Get a list of external IDs that have been added to a TV show.
+ * @summary External IDs
+ */
+export const tvSeriesExternalIds = async (seriesId: number, options?: RequestInit): Promise<tvSeriesExternalIdsResponse> => {
+
+  const res = await fetch(getTvSeriesExternalIdsUrl(seriesId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: tvSeriesExternalIdsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as tvSeriesExternalIdsResponse
 }
 
 

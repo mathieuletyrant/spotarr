@@ -71,3 +71,24 @@ test("a Share's main Action is chosen by type, and Snug never for movies", async
 
   await expect(settings.update({ shareActions: { movie: "SNUG_WATCHLIST" } })).rejects.toThrow();
 });
+
+test("the App link's links are templates of any app, but never javascript:", async () => {
+  const settings = await repository();
+  expect((await settings.get()).appLink).toEqual({ name: "", movieUrl: "", tvUrl: "" });
+
+  const saved = await settings.update({
+    appLink: { name: " Quai ", movieUrl: "quai://movie/{tmdbId}", tvUrl: "quai://series/{tvdbId}" },
+  });
+  expect(saved.appLink).toEqual({
+    name: "Quai",
+    movieUrl: "quai://movie/{tmdbId}",
+    tvUrl: "quai://series/{tvdbId}",
+  });
+
+  await expect(settings.update({ appLink: { movieUrl: "movie/{tmdbId}" } })).rejects.toThrow();
+  await expect(
+    settings.update({ appLink: { tvUrl: "javascript://%0Aalert({tmdbId})" } }),
+  ).rejects.toThrow();
+  // Emptied: no link for that type any more.
+  expect((await settings.update({ appLink: { movieUrl: "" } })).appLink.movieUrl).toBe("");
+});

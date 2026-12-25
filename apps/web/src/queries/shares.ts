@@ -49,6 +49,15 @@ export function shareQuery(id: string) {
   });
 }
 
+// A Candidate's page in another app, when an App link is set: it hardly changes.
+export function appLinkQuery(tmdbId: number, type: MediaType) {
+  return queryOptions({
+    ...createQueryOptions(SpotarrService.method.getAppLink, { tmdbId, type }, { transport }),
+    staleTime: 10 * 60_000,
+    retry: false,
+  });
+}
+
 // Where a Candidate can be watched now, asked when its Share's page opens.
 export function watchLinksQuery(tmdbId: number, type: MediaType) {
   return queryOptions({
