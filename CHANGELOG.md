@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.0](https://github.com/mathieuletyrant/spotarr/compare/v0.18.1...v0.19.0) (2026-12-25)
+
+
+### Features
+
+* **web:** open a title in another app with an App link ([#228](https://github.com/mathieuletyrant/spotarr/issues/228)) ([95186d9](https://github.com/mathieuletyrant/spotarr/commit/95186d9811d6f0db8e5288976e3e6aed66d4e3db))
+
 ## [0.18.1](https://github.com/mathieuletyrant/spotarr/compare/v0.18.0...v0.18.1) (2026-12-04)
 
 
