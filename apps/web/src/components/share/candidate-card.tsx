@@ -126,6 +126,8 @@ function BestMatchActions({
             <span className="sr-only">(opens a new tab)</span>
           </a>
         )}
+        {/* Right after Watch: on a phone the two share one row. */}
+        {first && <AppLinkButton candidate={candidate} look="big" />}
         {more.map((link) => (
           <a
             key={link.name}
@@ -155,7 +157,7 @@ function BestMatchActions({
         )}
         {canAdd && actions.length === 0 && <NothingSetUp />}
         {!canAdd && <Status candidate={candidate} />}
-        <AppLinkButton candidate={candidate} look="big" />
+        {!first && <AppLinkButton candidate={candidate} look="big" />}
       </div>
       {canAdd && first && actions.length > 0 && (
         <div className="self-center md:self-start">
@@ -324,9 +326,10 @@ function OtherCandidate({ share, candidate }: { share: Share; candidate: Candida
   const { data } = useQuery(watchLinksQuery(candidate.tmdbId, candidate.type));
   const links = data?.links ?? [];
   return (
-    <li className="flex items-center gap-3 py-3">
+    // Too many buttons for a phone's width go under the title, which keeps its room.
+    <li className="flex flex-wrap items-center gap-3 py-3">
       <Poster title={candidate.title} url={candidate.posterUrl} size="small" />
-      <div className="min-w-0 flex-1">
+      <div className="min-w-28 flex-1">
         <a
           href={tmdbUrl(candidate)}
           target="_blank"
@@ -342,29 +345,31 @@ function OtherCandidate({ share, candidate }: { share: Share; candidate: Candida
             .join(" · ")}
         </p>
       </div>
-      {links.map((link) => (
-        <a
-          key={link.name}
-          href={link.url}
-          target="_blank"
-          rel="noreferrer"
-          title={`Watch on ${link.name}`}
-          className="flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-border pr-2 pl-1 text-sm hover:bg-text/8 focus-visible:outline-2 focus-visible:outline-accent"
-        >
-          <LinkLogo link={link} />
-          <span className="sr-only">Watch on</span>
-          {/* A logo says enough on a phone; the library has none, so its name shows. */}
-          <span className={link.logoUrl ? "sr-only md:not-sr-only" : ""}>{link.name}</span>
-          <span className="sr-only">(opens a new tab)</span>
-        </a>
-      ))}
-      <AppLinkButton candidate={candidate} look="small" />
-      {/* A link to watch it already says it is in the library. */}
-      {!(candidate.status === CandidateStatus.ALREADY_PRESENT && links.length > 0) && (
-        <div className="shrink-0">
-          <SmallAction share={share} candidate={candidate} />
-        </div>
-      )}
+      <div className="ml-auto flex shrink-0 items-center gap-3">
+        {links.map((link) => (
+          <a
+            key={link.name}
+            href={link.url}
+            target="_blank"
+            rel="noreferrer"
+            title={`Watch on ${link.name}`}
+            className="flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-border pr-2 pl-1 text-sm hover:bg-text/8 focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            <LinkLogo link={link} />
+            <span className="sr-only">Watch on</span>
+            {/* A logo says enough on a phone; the library has none, so its name shows. */}
+            <span className={link.logoUrl ? "sr-only md:not-sr-only" : ""}>{link.name}</span>
+            <span className="sr-only">(opens a new tab)</span>
+          </a>
+        ))}
+        <AppLinkButton candidate={candidate} look="small" />
+        {/* A link to watch it already says it is in the library. */}
+        {!(candidate.status === CandidateStatus.ALREADY_PRESENT && links.length > 0) && (
+          <div className="shrink-0">
+            <SmallAction share={share} candidate={candidate} />
+          </div>
+        )}
+      </div>
     </li>
   );
 }
@@ -405,7 +410,7 @@ function Status({ candidate }: { candidate: Candidate }) {
 }
 
 const APP_LINK_LOOKS = {
-  big: `${BIG_BUTTON} border border-border hover:bg-text/8`,
+  big: `${BIG_BUTTON} shrink-0 border border-border hover:bg-text/8`,
   small:
     "flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-border px-2 text-sm hover:bg-text/8 focus-visible:outline-2 focus-visible:outline-accent",
 };
@@ -430,7 +435,13 @@ function AppLinkButton({ candidate, look }: { candidate: Candidate; look: "big" 
       className={APP_LINK_LOOKS[look]}
     >
       <ExternalLink aria-hidden className="size-4" />
-      {look === "big" && `Open in ${name}`}
+      {/* A phone has room for the app's name alone, beside the main button. */}
+      {look === "big" && (
+        <span>
+          {link.name && <span className="sr-only md:not-sr-only">Open in </span>}
+          {link.name || "Open"}
+        </span>
+      )}
       {look === "small" && <span className="sr-only">Open in </span>}
       {look === "small" && <span className="sr-only md:not-sr-only">{name}</span>}
     </a>
