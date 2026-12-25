@@ -9,6 +9,7 @@ import {
   Summary,
   Target,
 } from "@spotarr/contract";
+import type { ListedCandidate } from "../domain/shares/rules/candidate-list";
 import { addedCountOf, candidateStatusOf, failureReasonOf } from "../domain/shares/rules/summary";
 import type { Addition, Candidate, Share } from "../domain/shares/types";
 
@@ -42,6 +43,33 @@ export function shareMessage(share: Share) {
     summary: Summary[share.summary],
     failureReason: failureReasonOf(share),
     addedCount: addedCountOf(share.candidates, share.additions),
+  };
+}
+
+// A line of ListCandidates: the Candidate, light, and the Share that found it.
+export function historyCandidateMessage({ candidate, share }: ListedCandidate) {
+  return {
+    tmdbId: candidate.tmdbId,
+    type: MediaType[candidate.type],
+    title: candidate.title,
+    year: candidate.year,
+    posterUrl: candidate.posterUrl,
+    tmdbRating: candidate.tmdbRating,
+    genres: candidate.genres ?? [],
+    confidence: candidate.confidence,
+    shareId: share.id,
+    source: share.source,
+    shareCreatedAt: timestampFromDate(new Date(share.createdAt)),
+  };
+}
+
+// A Share with no Candidate, as ListCandidates lists it.
+export function shareWithoutCandidateMessage(share: Share) {
+  return {
+    id: share.id,
+    createdAt: timestampFromDate(new Date(share.createdAt)),
+    source: share.source,
+    status: IdentificationStatus[share.identification.status],
   };
 }
 

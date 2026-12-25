@@ -143,3 +143,31 @@ test("movies to Seerr's watchlist, TV shows to Snug's: each Rule its own type", 
   // Neither is requested: no Addition.
   expect((await shares.get(id))?.additions).toEqual([]);
 });
+
+test("without Seerr, a Rule for Seerr does nothing: no failed Addition", async () => {
+  const db = await openDatabase(":memory:");
+  const shares = new ShareRepository(db);
+  const settings = new SettingsRepository(db);
+  const rules = new RuleRepository(db);
+  await rules.save("", { name: "Request", enabled: true });
+  await rules.save("", { name: "Watch", enabled: true, action: "SEERR_WATCHLIST" });
+  const id = await shares.create({ url: "https://www.instagram.com/reel/x/" }, "instagram.com");
+  await shares.finish(
+    id,
+    {
+      status: "READY",
+      extractors: [],
+      clues: {},
+      candidates: [{ tmdbId: 1571766, type: "MOVIE", title: "Kraken", libraryState: "ABSENT" }],
+    },
+    10,
+  );
+  const fetched = fakeFetch({});
+
+  await endIdentification(id, { shares, settings, rules });
+
+  const share = await shares.get(id);
+  expect(share?.additions).toEqual([]);
+  expect(share?.summary).toBe("TO_CHOOSE");
+  expect(fetched).not.toHaveBeenCalled();
+});

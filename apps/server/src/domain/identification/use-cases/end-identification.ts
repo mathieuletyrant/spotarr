@@ -26,7 +26,11 @@ export async function endIdentification(
   if (share.identification.status !== "READY") return;
   const today = new Date().toISOString().slice(0, 10);
   const additions = candidatesToAutoAdd(share.candidates, await rules.list(), today);
+  const hasSeerr = (await settings.get()).seerr.url !== "";
   for (const { candidate, rule } of additions) {
+    // Without Seerr, a Rule for Seerr has nowhere to add: it does nothing,
+    // rather than a failed Addition on every Share.
+    if (rule.action !== "SNUG_WATCHLIST" && !hasSeerr) continue;
     if (rule.action === "SEERR_WATCHLIST") {
       await watchTitle(share.id, candidate, rule.name, settings);
       continue;

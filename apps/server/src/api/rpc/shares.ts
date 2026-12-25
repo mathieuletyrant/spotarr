@@ -6,18 +6,27 @@ import type { Share } from "../../domain/shares/types";
 import { addToLibrary } from "../../domain/shares/use-cases/add-to-library";
 import { createShare } from "../../domain/shares/use-cases/create-share";
 import { deleteShare } from "../../domain/shares/use-cases/delete-share";
+import { listCandidates } from "../../domain/shares/use-cases/list-candidates";
 import { listHistory } from "../../domain/shares/use-cases/list-history";
 import { addToSnug } from "../../domain/snug/use-cases/add-to-snug";
 import { watchCandidate } from "../../domain/watchlist/use-cases/watch-candidate";
 import { SpotarrError } from "../../errors";
-import { shareMessage } from "../messages";
+import { historyCandidateMessage, shareMessage, shareWithoutCandidateMessage } from "../messages";
 import type { Rpcs } from "./types";
 
 // Each RPC translates the contract into a use case of domain/shares, and back.
 export function shareRpcs(
   shares: ShareRepository,
   settings: SettingsRepository,
-): Rpcs<"createShare" | "getShare" | "listShares" | "retryIdentification" | "add" | "deleteShare"> {
+): Rpcs<
+  | "createShare"
+  | "getShare"
+  | "listShares"
+  | "listCandidates"
+  | "retryIdentification"
+  | "add"
+  | "deleteShare"
+> {
   async function shareAnswer(id: string) {
     const share = await shares.get(id);
     if (!share) throw new SpotarrError("not_found", `no share ${id}`);
@@ -52,6 +61,14 @@ export function shareRpcs(
         total: page.total,
         counts: [...page.counts].map(([summary, count]) => ({ summary: Summary[summary], count })),
         genres: page.genres,
+      };
+    },
+
+    async listCandidates() {
+      const list = await listCandidates({ shares });
+      return {
+        candidates: list.candidates.map(historyCandidateMessage),
+        sharesWithoutCandidate: list.sharesWithoutCandidate.map(shareWithoutCandidateMessage),
       };
     },
 

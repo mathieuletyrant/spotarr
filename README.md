@@ -53,7 +53,7 @@ Run `docker compose up -d`, then open http://localhost:3000. The API token is pr
 
 **Then, in Settings**:
 1. Paste an [OpenRouter](https://openrouter.ai) API key (or any OpenAI-compatible API) and a [TMDB](https://www.themoviedb.org/settings/api) read access token.
-2. Set Seerr's URL and API key.
+2. Optional: set Seerr's URL and API key, to add titles from Spotarr and to know what the library already has. Without Seerr, Spotarr still identifies: enough for an app that adds titles itself, like [Quai](https://quai.stream).
 3. Optional: in the Jellyfin tab, set Jellyfin's URL, an API key (Dashboard → API Keys) and your user. Spotarr keeps a collection, "Spotted", of the titles added from a Share that Jellyfin has and you have not watched. It shows under Collections, in the browser and in JellyTV.
 4. Check that the Status at the top shows everything as Working.
 
@@ -96,6 +96,16 @@ New Shortcut, ⓘ → Show in Share Sheet, receiving URLs. Then these actions:
 Spotarr answers MCP (Model Context Protocol) clients at `/mcp`, with three read-only tools: `list_shares`, the History, filterable by genre, keyword, text and Summary, each Candidate with its TMDB genres, keywords, rating, overview and whether it was added; `list_genres`, the genres the filter accepts; and `list_keywords`, the TMDB keywords it accepts ("based on novel or book"). An assistant like Claude can then pick "a comedy for tonight" among what you shared.
 
 Give your MCP client the MCP URL from Spotarr's Settings → Access (`http://umbrel.local:3838/mcp?token=…` on Umbrel). The token is in the URL because some MCP clients send no header of ours; it only reads, and the API refuses it. Regenerate it there if it leaks: the old URL stops working at once.
+
+## 🔌 Use it from another app
+
+Another app can use Spotarr as its identification tool, with the API token (Settings → Access) in `Authorization: Bearer …`. Each call is a JSON `POST` to `/api/spotarr.v1.SpotarrService/<Name>`:
+
+- `CreateShare` with a `url` sends a link and answers at once; `GetShare` with its `id` says when the Identification ends, and what it found.
+- `ListCandidates` gives the whole history in one light answer: every title found, once each, with the Share it comes from, then the Shares that found nothing or are still identifying.
+- `RetryIdentification` and `DeleteShare` do what the Share's page does.
+
+Seerr is not needed for this: the app adds the titles itself.
 
 ## 🛠️ Develop
 

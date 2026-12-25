@@ -41,11 +41,26 @@ test("a wrong Seerr key shows Seerr in error, the others still answer", async ()
 test("empty settings are NOT_CONFIGURED, without calling anything", async () => {
   fakeFetch({});
   const dependencies = await checkDependencies(SettingsSchema.parse({}));
-  expect(dependencies.slice(0, 3).map((d) => [d.name, d.state])).toEqual([
+  expect(dependencies.slice(0, 2).map((d) => [d.name, d.state])).toEqual([
     ["LLM", "NOT_CONFIGURED"],
     ["TMDB", "NOT_CONFIGURED"],
-    ["Seerr", "NOT_CONFIGURED"],
   ]);
+});
+
+test("Seerr is listed only once its URL is set, and needs its key", async () => {
+  fakeFetch({});
+  async function seerr(settings: unknown) {
+    const dependencies = await checkDependencies(SettingsSchema.parse(settings));
+    return dependencies.find((d) => d.name === "Seerr");
+  }
+
+  // Without Seerr, Spotarr still identifies: nothing is missing.
+  expect(await seerr({})).toBeUndefined();
+  expect(await seerr({ seerr: { url: "http://seerr.test" } })).toEqual({
+    name: "Seerr",
+    state: "NOT_CONFIGURED",
+    detail: "API key missing",
+  });
 });
 
 test("Seerr answering fine is OK", async () => {
