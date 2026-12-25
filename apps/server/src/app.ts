@@ -5,6 +5,7 @@ import { requireMcpToken, requireSeerrToken, requireToken } from "./api/auth";
 import { connectHandler } from "./api/connect";
 import { serveFrame } from "./api/frames";
 import { mcpHandler } from "./api/mcp/server";
+import { appLinkRpcs } from "./api/rpc/app-link";
 import { authRpcs } from "./api/rpc/auth";
 import { collectionRpcs } from "./api/rpc/collection";
 import { errorsToConnect } from "./api/rpc/errors";
@@ -40,6 +41,7 @@ export function createApp({ apiToken, settings, shares, rules }: AppDeps): Hono 
       ...shareRpcs(shares, settings),
       ...ruleRpcs(rules, shares),
       ...streamingRpcs(settings),
+      ...appLinkRpcs(settings),
       ...collectionRpcs(shares, settings),
     }),
   );

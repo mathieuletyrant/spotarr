@@ -14,6 +14,7 @@ import {
   searchTv,
   type TvSeriesDetails200,
   tvSeriesDetails,
+  tvSeriesExternalIds,
   tvSeriesKeywords,
   tvSeriesWatchProviders,
   watchProvidersAvailableRegions,
@@ -220,6 +221,17 @@ export class Tmdb {
       items = res.data.results;
     }
     return (items ?? []).map((k) => k.name).filter((name) => name !== undefined);
+  }
+
+  // The TVDB id of a TV show, the one Sonarr knows it by. None when TMDB has
+  // no show under this id, or no TVDB id for it.
+  async tvdbId(id: number): Promise<number | undefined> {
+    const { options } = this.request();
+    const res = await tvSeriesExternalIds(id, options).catch(unreachable);
+    if (isMissing(res.status)) return undefined;
+    checkStatus(res.status);
+    // TMDB answers null, not nothing, for a show without one.
+    return res.data.tvdb_id ?? undefined;
   }
 
   // TMDB's names of the movie or TV genres, by id, in the language asked. A

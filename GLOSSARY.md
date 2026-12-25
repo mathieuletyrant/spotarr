@@ -92,6 +92,10 @@ _Avoid_: provider, service, channel
 Where a Candidate can be watched now: on a chosen Platform (TMDB's page of where to watch it, TMDB giving no link to the Platform itself), or on the library's media server (Jellyfin, Plex, Emby) when Seerr has it.
 _Avoid_: stream, offer
 
+**App link**:
+A button on a Candidate that opens its page in another app, such as Quai. Set in Settings as one link per type, each a template: `{tmdbId}` and `{tvdbId}` are replaced by the title's ids (`quai://movie/{tmdbId}`, `quai://series/{tvdbId}`). No button for a type without a link, or for a TV show whose TVDB id TMDB does not know. It adds nothing, and is not a Watch link: the title may not be in the library.
+_Avoid_: deep link, custom link, shortcut
+
 **Addition**:
 The request to add a Candidate to the library through a Target. A Share can have several Additions, one per chosen Candidate.
 _Avoid_: request, download, order

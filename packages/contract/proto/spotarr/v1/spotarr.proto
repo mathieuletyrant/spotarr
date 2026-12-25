@@ -63,6 +63,8 @@ service SpotarrService {
   // Where a title can be watched now: each chosen Platform that streams it,
   // and the library when the title is there. Asked live, never stored.
   rpc ListWatchLinks(ListWatchLinksRequest) returns (ListWatchLinksResponse);
+  // A title's page in another app (Settings → Connections → App link).
+  rpc GetAppLink(GetAppLinkRequest) returns (GetAppLinkResponse);
 }
 
 message CheckDependenciesRequest {}
@@ -177,6 +179,19 @@ message Settings {
   JellyfinSettings jellyfin = 8;
   SnugSettings snug = 9;
   ShareActionsSettings share_actions = 10;
+  AppLinkSettings app_link = 11;
+}
+
+// The App link: a link on each Candidate to its page in another app, such as
+// Quai. A link is a template: {tmdbId} and {tvdbId} are replaced by the
+// title's ids. An empty link: none for that type.
+message AppLinkSettings {
+  // The app's name, on the button: "Quai".
+  optional string name = 1;
+  // e.g. "quai://movie/{tmdbId}".
+  optional string movie_url = 2;
+  // e.g. "quai://series/{tvdbId}".
+  optional string tv_url = 3;
 }
 
 message StreamingSettings {
@@ -351,6 +366,24 @@ message ListWatchLinksResponse {
   // The library first, then the Platforms in TMDB's order. Empty when the
   // title is on none of them.
   repeated WatchLink links = 1;
+}
+
+message GetAppLinkRequest {
+  int32 tmdb_id = 1;
+  MediaType type = 2;
+}
+
+message GetAppLinkResponse {
+  // Absent when no link is set for this type, or when the id its template
+  // asks for is unknown (a TV show without a TVDB id).
+  optional AppLink link = 1;
+}
+
+message AppLink {
+  // The app's name: "Quai".
+  string name = 1;
+  // The template with the title's ids in it: "quai://movie/603".
+  string url = 2;
 }
 
 message WatchLink {

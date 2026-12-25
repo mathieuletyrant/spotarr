@@ -8,6 +8,7 @@ import {
   getMovieKeywordsResponseMock,
   getSearchMovieResponseMock,
   getTvSeriesDetailsResponseMock,
+  getTvSeriesExternalIdsResponseMock,
   getTvSeriesKeywordsResponseMock,
 } from "./gen/tmdb.faker";
 
@@ -258,4 +259,16 @@ test("a movie's keywords and a show's keywords, whose lists TMDB names different
 test("a title TMDB does not know has no keywords", async () => {
   fakeFetch({ "/3/movie/1/keywords": 404 });
   expect(await tmdb().keywords("MOVIE", 1)).toEqual([]);
+});
+
+test("a show's TVDB id, and none when TMDB has no show or no TVDB id for it", async () => {
+  fakeFetch({
+    "/3/tv/95396/external_ids": getTvSeriesExternalIdsResponseMock({ tvdb_id: 371980 }),
+    "/3/tv/2/external_ids": { id: 2, tvdb_id: null },
+    "/3/tv/1/external_ids": 404,
+  });
+
+  expect(await tmdb().tvdbId(95396)).toBe(371980);
+  expect(await tmdb().tvdbId(2)).toBeUndefined();
+  expect(await tmdb().tvdbId(1)).toBeUndefined();
 });

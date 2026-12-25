@@ -6,6 +6,16 @@ import { EFFORTS } from "../../integrations/llm/client";
 // `prefault({})` fills a missing section with its inner defaults.
 const optionalUrl = z.union([z.literal(""), z.url()]);
 
+// A link's template: "quai://movie/{tmdbId}", "https://app.example/tv/{tvdbId}".
+// Any app's scheme is fine but javascript:, which would run code on a click.
+const linkTemplate = z
+  .string()
+  .trim()
+  .regex(
+    /^(?!javascript:)[a-z][a-z0-9+.-]*:\/\/\S+$/i,
+    "expected a link like quai://movie/{tmdbId}",
+  );
+
 export const SettingsSchema = z.object({
   identification: z
     .object({
@@ -50,6 +60,17 @@ export const SettingsSchema = z.object({
     .object({
       // Snug's "Watchlist URL", token included. Empty: Snug is off.
       watchlistUrl: optionalUrl.default(""),
+    })
+    .prefault({}),
+  // The App link: another app's page of a title. An empty link: none for that type.
+  appLink: z
+    .object({
+      // The app's name, on the button: "Quai".
+      name: z.string().trim().default(""),
+      // {tmdbId} is replaced by the title's TMDB id.
+      movieUrl: z.union([z.literal(""), linkTemplate]).default(""),
+      // {tmdbId} or {tvdbId}: Sonarr knows a TV show by its TVDB id.
+      tvUrl: z.union([z.literal(""), linkTemplate]).default(""),
     })
     .prefault({}),
   // The main Action on a Share, by type; "" is the first one set up.

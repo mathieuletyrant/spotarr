@@ -9,6 +9,7 @@ const SECTIONS = [
   "seerr",
   "jellyfin",
   "snug",
+  "appLink",
   "shareActions",
   "extraction",
   "access",

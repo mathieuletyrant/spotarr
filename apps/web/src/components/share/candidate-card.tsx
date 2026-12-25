@@ -11,10 +11,10 @@ import {
 } from "@spotarr/contract";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { BookmarkCheck, ChevronDown, Play } from "lucide-react";
+import { BookmarkCheck, ChevronDown, ExternalLink, Play } from "lucide-react";
 import { ACTION_BUTTONS, shareActions } from "../../lib/actions";
 import { settingsQuery } from "../../queries/settings";
-import { watchLinksQuery } from "../../queries/shares";
+import { appLinkQuery, watchLinksQuery } from "../../queries/shares";
 import { Keywords } from "../keywords";
 import { Poster } from "../poster";
 import { StatusBadge } from "../status-badge";
@@ -155,6 +155,7 @@ function BestMatchActions({
         )}
         {canAdd && actions.length === 0 && <NothingSetUp />}
         {!canAdd && <Status candidate={candidate} />}
+        <AppLinkButton candidate={candidate} look="big" />
       </div>
       {canAdd && first && actions.length > 0 && (
         <div className="self-center md:self-start">
@@ -357,6 +358,7 @@ function OtherCandidate({ share, candidate }: { share: Share; candidate: Candida
           <span className="sr-only">(opens a new tab)</span>
         </a>
       ))}
+      <AppLinkButton candidate={candidate} look="small" />
       {/* A link to watch it already says it is in the library. */}
       {!(candidate.status === CandidateStatus.ALREADY_PRESENT && links.length > 0) && (
         <div className="shrink-0">
@@ -400,6 +402,39 @@ function Status({ candidate }: { candidate: Candidate }) {
   }
   if (candidate.status === CandidateStatus.ADDED) return <StatusBadge summary={Summary.ADDED} />;
   return <StatusBadge summary={Summary.ALREADY_PRESENT} />;
+}
+
+const APP_LINK_LOOKS = {
+  big: `${BIG_BUTTON} border border-border hover:bg-text/8`,
+  small:
+    "flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-border px-2 text-sm hover:bg-text/8 focus-visible:outline-2 focus-visible:outline-accent",
+};
+
+// The Candidate's page in another app (Settings → Connections → App link);
+// nothing when no link is set for its type. The small one is an icon alone on
+// a phone, the app's name beside it from md up.
+function AppLinkButton({ candidate, look }: { candidate: Candidate; look: "big" | "small" }) {
+  const { data } = useQuery(appLinkQuery(candidate.tmdbId, candidate.type));
+  const link = data?.link;
+  if (!link) return null;
+  const name = link.name || "the app";
+  // A web page opens beside Spotarr; an app's own link (quai://…) opens the
+  // app, and a new tab would only stay behind, empty.
+  const isWebPage = link.url.startsWith("http");
+  return (
+    <a
+      href={link.url}
+      target={isWebPage ? "_blank" : undefined}
+      rel="noreferrer"
+      title={`Open in ${name}`}
+      className={APP_LINK_LOOKS[look]}
+    >
+      <ExternalLink aria-hidden className="size-4" />
+      {look === "big" && `Open in ${name}`}
+      {look === "small" && <span className="sr-only">Open in </span>}
+      {look === "small" && <span className="sr-only md:not-sr-only">{name}</span>}
+    </a>
+  );
 }
 
 // The platform's logo, else a filled play sign in a logo's space: the library

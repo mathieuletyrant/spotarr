@@ -6,6 +6,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { KeyRound, type LucideIcon, Plug, Sparkles, Tv, Zap } from "lucide-react";
 import { type SubmitEvent, useState } from "react";
 import { ApiSection } from "../../components/settings/api-section";
+import { AppLinkSection } from "../../components/settings/app-link-section";
 import { ExtractionSection } from "../../components/settings/extraction-section";
 import type { Form } from "../../components/settings/fields";
 import { IdentificationSection } from "../../components/settings/identification-section";
@@ -47,6 +48,7 @@ function tabOf(field: string): SectionId | undefined {
   const prefix = field.split(".")[0] ?? "";
   if (prefix === "identification" || prefix === "extraction") return "identification";
   if (prefix === "seerr" || prefix === "jellyfin" || prefix === "snug") return "connections";
+  if (prefix === "appLink") return "connections";
   if (prefix === "access") return "access";
   if (prefix === "shareActions") return "automation";
   return undefined;
@@ -131,6 +133,7 @@ function SettingsForm({ saved }: { saved: Values }) {
             <SeerrSection form={form} />
             <JellyfinSection form={form} />
             <SnugSection form={form} />
+            <AppLinkSection form={form} />
           </>
         )}
         {section === "automation" && (
