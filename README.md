@@ -53,7 +53,7 @@ Run `docker compose up -d`, then open http://localhost:3000. The API token is pr
 
 **Then, in Settings**:
 1. Paste an [OpenRouter](https://openrouter.ai) API key (or any OpenAI-compatible API) and a [TMDB](https://www.themoviedb.org/settings/api) read access token.
-2. Set Seerr's URL and API key.
+2. Optional: set Seerr's URL and API key, to add titles from Spotarr and to know what the library already has. Without Seerr, Spotarr still identifies: enough for an app that adds titles itself, like [Quai](https://quai.stream).
 3. Optional: in the Jellyfin tab, set Jellyfin's URL, an API key (Dashboard → API Keys) and your user. Spotarr keeps a collection, "Spotted", of the titles added from a Share that Jellyfin has and you have not watched. It shows under Collections, in the browser and in JellyTV.
 4. Check that the Status at the top shows everything as Working.
 

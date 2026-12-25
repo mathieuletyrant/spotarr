@@ -29,11 +29,18 @@ export async function startIdentification(
 // The real link reader, LLM, TMDB and Seerr, as the Settings configure them.
 // Also used by the evaluation script, which swaps Seerr out.
 export function identificationDeps(settings: Settings): IdentifyDeps {
-  const seerr = seerrFrom(settings);
   return {
     tmdb: tmdbFrom(settings),
     readLink: (url) => readLink(url, linkReaders(settings.extraction)),
     llm: (messages) => chat(llmConfigFrom(settings), messages, AnswerSchema),
-    libraryState: (type, tmdbId) => seerr.libraryState(type, tmdbId),
+    libraryState: libraryStateFrom(settings),
   };
+}
+
+// Seerr tells what the library has. Without Seerr nobody is asked, and every
+// Candidate is ABSENT: Spotarr then only identifies, for an app that adds itself.
+export function libraryStateFrom(settings: Settings): IdentifyDeps["libraryState"] {
+  if (!settings.seerr.url) return async () => "ABSENT";
+  const seerr = seerrFrom(settings);
+  return (type, tmdbId) => seerr.libraryState(type, tmdbId);
 }

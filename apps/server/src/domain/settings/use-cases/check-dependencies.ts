@@ -11,15 +11,12 @@ export type Dependency = {
 };
 
 // Calls every Dependency at once; one failing never hides the others.
-// Jellyfin is optional: listed only once its URL is set.
+// Seerr and Jellyfin are optional: each is listed only once its URL is set.
+// Spotarr identifies without Seerr; it only cannot add or know the library.
 export async function checkDependencies(settings: Settings): Promise<Dependency[]> {
-  const checks = [
-    checkLlm(settings),
-    checkTmdb(settings),
-    checkSeerr(settings),
-    checkYtDlp(),
-    checkFfmpeg(),
-  ];
+  const checks = [checkLlm(settings), checkTmdb(settings)];
+  if (settings.seerr.url) checks.push(checkSeerr(settings));
+  checks.push(checkYtDlp(), checkFfmpeg());
   if (settings.jellyfin.url) checks.push(checkJellyfin(settings));
   return Promise.all(checks);
 }
@@ -53,8 +50,8 @@ async function checkTmdb(settings: Settings): Promise<Dependency> {
 
 async function checkSeerr(settings: Settings): Promise<Dependency> {
   const { seerr } = settings;
-  if (!seerr.url || !seerr.apiKey) {
-    return { name: "Seerr", state: "NOT_CONFIGURED", detail: "URL or API key missing" };
+  if (!seerr.apiKey) {
+    return { name: "Seerr", state: "NOT_CONFIGURED", detail: "API key missing" };
   }
   try {
     // Every Seerr route but /status needs the key: a movie lookup proves it works.

@@ -121,6 +121,6 @@ The Jellyfin collection Spotarr keeps of the titles added from a Share (an Addit
 _Avoid_: list, playlist, watchlist
 
 **Dependency**:
-A program or service Spotarr needs to identify and add: the LLM, TMDB, Seerr, yt-dlp, ffmpeg; and Jellyfin, optional, once its URL is set. Each one is OK, not configured, or in error with the reason.
+A program or service Spotarr needs to identify and add: the LLM, TMDB, yt-dlp, ffmpeg; and Seerr and Jellyfin, optional, each once its URL is set. Without Seerr, Spotarr still identifies: it cannot add, and every Candidate's Library state is `ABSENT`. Each one is OK, not configured, or in error with the reason.
 _Avoid_: service, health, integration
 
